@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="ACH WEBook - internal ACH process knowledge portal">
+
+  <title>ACH WEBook | Knowledge Portal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <a class="brand" href="#" data-view="home">
+
+        <span class="brand-mark">
+          <i data-lucide="book-open"></i>
+        </span>
+
+        <span>
+          <strong>ACH <b>WEBook</b></strong>
+          <small>Knowledge portal</small>
+        </span>
+
+      </a>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <!-- MAIN NAVIGATION -->
+      <nav class="main-nav">
+
+        <button class="nav-item active" data-view="home">
+          <i data-lucide="layout-dashboard"></i>
+          Overview
+        </button>
+
+        <button class="nav-item" data-view="topics">
+          <i data-lucide="library"></i>
+          ACH topics
+        </button>
+
+        <button class="nav-item" data-view="templates">
+          <i data-lucide="files"></i>
+          Templates
+        </button>
+
+      </nav>
+
+      <!-- SIDEBAR BOTTOM -->
+      <div class="sidebar-bottom">
+
+        <div class="help-card">
+
+          <span class="help-icon">
+            <i data-lucide="info"></i>
+          </span>
+
+          <strong>Knowledge made clear.</strong>
+
+          <p>
+            A central place to learn approved ACH processes
+            and find team resources.
+          </p>
+
+        </div>
+
+        <div class="profile">
+
+          <div class="avatar">A</div>
+
+          <div>
+            <strong>Team workspace</strong>
+            <small>Knowledge portal</small>
+          </div>
+
+          <button
+            class="icon-btn"
+            id="adminToggle"
+            title="Open content editor">
+
+            <i data-lucide="settings-2"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+
+        <button
+          class="icon-btn mobile-menu"
+          id="menuToggle"
+          aria-label="Open menu">
+
+          <i data-lucide="menu"></i>
+
+        </button>
+
+        <div class="breadcrumbs">
+
+          <span>Workspace</span>
+
+          <i data-lucide="chevron-right"></i>
+
+          <strong id="crumb">Overview</strong>
+
+        </div>
+
+        <div class="top-actions">
+
+          <span class="status-dot"></span>
+
+          <span class="status-text">
+            Knowledge workspace
+          </span>
+
+          <button
+            class="icon-btn"
+            id="topAdmin"
+            title="Content editor">
+
+            <i data-lucide="edit-3"></i>
+
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- ===================================== -->
+      <!-- OVERVIEW PAGE -->
+      <!-- ===================================== -->
+
+      <section class="page" id="homeView">
+
+        <!-- HERO SECTION -->
+        <div class="hero">
+
+          <div class="hero-copy">
+
+            <div class="eyebrow">
+              <span></span>
+              YOUR ACH KNOWLEDGE HUB
+            </div>
+
+            <h1>
+              Everything ACH.<br>
+              <em>All in one place.</em>
+            </h1>
+
+            <p>
+              Explore process knowledge, understand templates
+              and find clear, step-by-step guidance based on
+              your team's approved procedures.
+            </p>
+
+            <div class="hero-search">
+
+              <i data-lucide="search"></i>
+
+              <input
+                id="heroSearch"
+                type="search"
+                placeholder="Search topics, templates, keywords..."
+                autocomplete="off">
+
+              <kbd>Enter</kbd>
+
+            </div>
+
+            <div class="hero-meta">
+
+              <i data-lucide="shield-check"></i>
+
+              One trusted place for approved team knowledge
+
+            </div>
+
+          </div>
+
+
+          <!-- HERO ILLUSTRATION -->
+          <div class="hero-art" aria-hidden="true">
+
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+
+            <div class="art-sheet">
+
+              <div class="sheet-top">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <div class="sheet-icon">
+                <i data-lucide="book-open-check"></i>
+              </div>
+
+              <div class="sheet-line wide"></div>
+              <div class="sheet-line"></div>
+              <div class="sheet-line short"></div>
+
+              <div class="sheet-check">
+                <i data-lucide="check"></i>
+                Process guide
+              </div>
+
+            </div>
+
+            <div class="float-card float-a">
+
+              <i data-lucide="file-check-2"></i>
+
+              <span>
+                <b>Guides</b>
+                <small>Step by step</small>
+              </span>
+
+            </div>
+
+            <div class="float-card float-b">
+
+              <i data-lucide="search-check"></i>
+
+              <span>
+                <b>Find answers</b>
+                <small>Search the library</small>
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- CATEGORY SECTION -->
+        <div class="section-heading">
+
+          <div>
+
+            <div class="eyebrow muted">
+              BROWSE THE LIBRARY
+            </div>
+
+            <h2>Explore knowledge</h2>
+
+            <p>Choose a category to get started.</p>
+
+          </div>
+
+          <button
+            class="text-button"
+            data-view="topics">
+
+            View all topics
+            <i data-lucide="arrow-right"></i>
+
+          </button>
+
+        </div>
+
+
+        <div
+          class="category-grid"
+          id="categoryGrid">
+        </div>
+
+
+        <!-- LOWER SECTION -->
+        <div class="lower-grid">
+
+          <section class="panel">
+
+            <div class="panel-heading">
+
+              <div>
+                <h3>Recently added topics</h3>
+                <p>Latest items in the knowledge library</p>
+              </div>
+
+              <i data-lucide="clock-3"></i>
+
+            </div>
+
+            <div
+              id="recentList"
+              class="recent-list">
+            </div>
+
+          </section>
+
+
+          <section class="panel guide-panel">
+
+            <div class="guide-symbol">
+              <i data-lucide="compass"></i>
+            </div>
+
+            <div class="eyebrow muted">
+              HOW TO USE WEBOOK
+            </div>
+
+            <h3>Find the guidance you need.</h3>
+
+            <p>
+              Search for a topic, open its guide and follow
+              the company-approved instructions. If something
+              is unclear, check with your team lead or process owner.
+            </p>
+
+            <button
+              class="button secondary"
+              data-view="topics">
+
+              Browse ACH topics
+              <i data-lucide="arrow-right"></i>
+
+            </button>
+
+          </section>
+
+        </div>
+
+
+        <footer>
+          ACH WEBook
+          <span>•</span>
+          Internal knowledge resource
+
+          <span class="footer-note">
+            Use current, approved company documentation.
+          </span>
+        </footer>
+
+      </section>
+
+
+      <!-- ===================================== -->
+      <!-- ACH TOPICS PAGE -->
+      <!-- ===================================== -->
+
+      <section class="page hidden" id="topicsView">
+
+        <div class="page-intro">
+
+          <div class="eyebrow muted">
+            KNOWLEDGE LIBRARY
+          </div>
+
+          <h1>ACH topics</h1>
+
+          <p>
+            Browse topic guides and learn how each process works.
+          </p>
+
+        </div>
+
+
+        <!-- TOPIC SEARCH AND FILTER -->
+        <div class="library-toolbar">
+
+          <div class="search-field">
+
+            <i data-lucide="search"></i>
+
+            <input
+              id="topicSearch"
+              placeholder="Search the knowledge library...">
+
+          </div>
+
+          <select id="categoryFilter">
+
+            <option value="all">
+              All categories
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- TOPIC CARDS -->
+        <div
+          class="topic-grid"
+          id="topicGrid">
+        </div>
+
+
+        <footer>
+          ACH WEBook
+          <span>•</span>
+          Internal knowledge resource
+        </footer>
+
+      </section>
+
+
+      <!-- ===================================== -->
+      <!-- TEMPLATES PAGE -->
+      <!-- ===================================== -->
+
+      <section class="page hidden" id="templatesView">
+
+        <div class="page-intro">
+
+          <div class="eyebrow muted">
+            RESOURCE LIBRARY
+          </div>
+
+          <h1>ACH templates</h1>
+
+          <p>
+            Find approved templates and learn when and how
+            your team uses them.
+          </p>
+
+        </div>
+
+
+        <div class="notice">
+
+          <i data-lucide="info"></i>
+
+          <div>
+
+            <strong>Template library starter</strong>
+
+            <p>
+              Upload or add your team's approved templates
+              through the content editor. No company templates
+              are included yet.
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <div class="empty-state">
+
+          <div class="empty-icon">
+            <i data-lucide="files"></i>
+          </div>
+
+          <h3>Your templates will live here</h3>
+
+          <p>
+            Add a template title, purpose, usage guidance
+            and an authorized file link in the content editor.
+          </p>
+
+          <button
+            class="button primary"
+            id="addTemplateBtn">
+
+            <i data-lucide="plus"></i>
+            Add a template
+
+          </button>
+
+        </div>
+
+
+        <div
+          id="templateList"
+          class="template-list">
+        </div>
+
+
+        <footer>
+          ACH WEBook
+          <span>•</span>
+          Internal knowledge resource
+        </footer>
+
+      </section>
+
+
+      <!-- ===================================== -->
+      <!-- TOPIC DETAIL PAGE -->
+      <!-- ===================================== -->
+
+      <section class="page hidden" id="detailView">
+
+        <button
+          class="back-button"
+          id="backToTopics">
+
+          <i data-lucide="arrow-left"></i>
+          Back to topics
+
+        </button>
+
+        <div id="topicDetail"></div>
+
+        <footer>
+          ACH WEBook
+          <span>•</span>
+          Internal knowledge resource
+        </footer>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- ===================================== -->
+  <!-- KNOWLEDGE EDITOR MODAL -->
+  <!-- ===================================== -->
+
+  <div
+    class="modal-backdrop hidden"
+    id="editorModal">
+
+    <div class="modal">
+
+      <!-- MODAL HEADER -->
+      <div class="modal-header">
+
+        <div>
+
+          <div class="eyebrow muted">
+            CONTENT MANAGEMENT
+          </div>
+
+          <h2>Knowledge editor</h2>
+
+        </div>
+
+        <button
+          class="icon-btn"
+          id="closeEditor">
+
+          <i data-lucide="x"></i>
+
+        </button>
+
+      </div>
+
+
+      <!-- EDITOR TABS -->
+      <div class="editor-tabs">
+
+        <button
+          class="tab active"
+          data-tab="article">
+
+          Add topic
+
+        </button>
+
+        <button
+          class="tab"
+          data-tab="template">
+
+          Add template
+
+        </button>
+
+      </div>
+
+
+      <!-- EDITOR WARNING -->
+      <div class="editor-note">
+
+        <i data-lucide="shield-alert"></i>
+
+        <span>
+          This demo editor stores changes in this browser only.
+          It is not secured by an admin login and is not ready
+          for confidential company content or multi-user deployment.
+        </span>
+
+      </div>
+
+
+      <!-- ADD TOPIC FORM -->
+      <form
+        id="articleForm"
+        class="editor-form">
+
+        <label>
+
+          Topic title
+
+          <input
+            name="title"
+            required
+            placeholder="e.g. ACH fundamentals">
+
+        </label>
+
+
+        <label>
+
+          Category
+
+          <select
+            name="category"
+            id="editorCategory">
+
+            <option>ACH Fundamentals</option>
+            <option>Process Guides</option>
+            <option>Returns & Reversals</option>
+            <option>Disputes & Exceptions</option>
+            <option>Templates & Resources</option>
+            <option>Other</option>
+
+          </select>
+
+        </label>
+
+
+        <label>
+
+          Short description
+
+          <textarea
+            name="description"
+            rows="2"
+            required
+            placeholder="What will the team learn?">
+          </textarea>
+
+        </label>
+
+
+        <label>
+
+          Approved process content
+
+          <textarea
+            name="content"
+            rows="7"
+            placeholder="Add verified instructions from your approved company documents. Use headings and numbered steps.">
+          </textarea>
+
+        </label>
+
+
+        <label>
+
+          Source / document reference
+
+          <input
+            name="source"
+            placeholder="Document name, version or owner">
+
+        </label>
+
+
+        <button
+          class="button primary"
+          type="submit">
+
+          <i data-lucide="plus"></i>
+          Save topic
+
+        </button>
+
+      </form>
+
+
+      <!-- ADD TEMPLATE FORM -->
+      <form
+        id="templateForm"
+        class="editor-form hidden">
+
+        <label>
+
+          Template name
+
+          <input
+            name="title"
+            required
+            placeholder="Template name">
+
+        </label>
+
+
+        <label>
+
+          Purpose
+
+          <textarea
+            name="description"
+            rows="2"
+            required
+            placeholder="What is this template used for?">
+          </textarea>
+
+        </label>
+
+
+        <label>
+
+          When to use it
+
+          <textarea
+            name="usage"
+            rows="3"
+            placeholder="Add approved usage guidance">
+          </textarea>
+
+        </label>
+
+
+        <label>
+
+          Authorized file URL
+
+          <input
+            name="url"
+            type="url"
+            placeholder="https://...">
+
+        </label>
+
+
+        <label>
+
+          Source / version
+
+          <input
+            name="source"
+            placeholder="Document name or version">
+
+        </label>
+
+
+        <button
+          class="button primary"
+          type="submit">
+
+          <i data-lucide="plus"></i>
+          Save template
+
+        </button>
+
+      </form>
+
+
+      <!-- MODAL FOOTER -->
+      <div class="modal-foot">
+
+        For production use, connect this interface to a secure
+        backend with role-based access, audit history and
+        approved document storage.
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- TOAST MESSAGE -->
+  <div
+    class="toast"
+    id="toast">
+  </div>
+
+
+  <!-- JAVASCRIPT LIBRARIES -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- YOUR PROJECT JAVASCRIPT -->
+  <script src="app.js"></script>
+
+</body>
+
+</html>
