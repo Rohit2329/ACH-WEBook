@@ -1,15 +1,21 @@
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-const STORE_KEY = "ach_webook_articles_v1";
-const TEMPLATE_KEY = "ach_webook_templates_v1";
-const API_URL = "http://127.0.0.1:3000/api";
-
 // =====================================================
-// CATEGORIES
+// GOOGLE SHEETS API
 // =====================================================
 
-const categories = [
+
+const GOOGLE_SHEETS_API =
+  "https://script.google.com/macros/s/AKfycbz9NNyyESqYHfAGiXG5aiJmprGid1yVYkjINWBkbspyXWYXqxeVx-4x4sT9XmEGpl-O/exec";
+
+
+// =====================================================
+// DEFAULT CATEGORIES
+// =====================================================
+
+const defaultCategories = [
   {
     name: "ACH Fundamentals",
     desc: "Build knowledge of ACH concepts and terminology.",
@@ -27,353 +33,404 @@ const categories = [
   }
 ];
 
+let categories = [...defaultCategories];
+
+let articles = [];
+let templates = [];
+
 // =====================================================
 // STARTER TOPICS
+// These appear even when Google Sheets is empty.
+// Add company-approved information to Google Sheets.
 // =====================================================
 
-const starter = [
+const starterArticles = [
+
+  // ACH FUNDAMENTALS
+
   {
     id: "login-issues",
     title: "Login Issue",
+    parentId: null,
     category: "ACH Fundamentals",
     kind: "folder",
-    description: "Login-related knowledge and support guides."
+    description: "Login-related knowledge and support guides.",
+    content: ""
   },
   {
     id: "login-passcode-special",
     title: "Passcode Special",
     parentId: "login-issues",
     category: "ACH Fundamentals",
-    description: "Approved guidance for Passcode Special."
+    kind: "article",
+    description: "Approved guidance for Passcode Special.",
+    content: ""
   },
   {
     id: "login-temporary-password",
     title: "Temporary Password",
     parentId: "login-issues",
     category: "ACH Fundamentals",
-    description: "Guidance for temporary password issues."
+    kind: "article",
+    description: "Guidance for temporary password issues.",
+    content: ""
   },
   {
     id: "login-unable-to-login",
     title: "Unable to Log In",
     parentId: "login-issues",
     category: "ACH Fundamentals",
-    description: "Guidance for unable-to-login issues."
+    kind: "article",
+    description: "Guidance for unable-to-login issues.",
+    content: ""
   },
   {
     id: "login-account-information",
     title: "Account Information",
     parentId: "login-issues",
     category: "ACH Fundamentals",
-    description: "Guidance for account information issues."
-  },
-  {
-    id: "trace-number",
-    title: "Trace Number",
-    category: "Process Guides",
-    kind: "folder",
-    description: "Trace number request and tracking guides."
-  },
-  {
-    id: "normal-trace-request",
-    title: "Normal Trace Request",
-    parentId: "trace-number",
-    category: "Process Guides",
-    description: "Guidance for normal trace requests."
-  },
-  {
-    id: "unable-to-track-trace-number",
-    title: "Unable to Track Trace Number",
-    parentId: "trace-number",
-    category: "Process Guides",
-    description: "Guidance when a trace number cannot be tracked."
-  },
-  {
-    id: "account-termination",
-    title: "Account Termination",
-    category: "Process Guides",
-    kind: "folder",
-    description: "Account termination knowledge and guidance."
-  },
-  {
-    id: "termination",
-    title: "Termination",
-    parentId: "account-termination",
-    category: "Process Guides",
-    description: "Process knowledge for account termination."
-  },
-  {
-    id: "account-change-form",
-    title: "Account Change Form",
-    category: "Process Guides",
-    kind: "folder",
-    description: "Account change form knowledge and guidance."
-  },
-  {
-    id: "account-change-information",
-    title: "Information",
-    parentId: "account-change-form",
-    category: "Process Guides",
-    description: "Information and guidance for account change forms."
+    kind: "article",
+    description: "Guidance for account information issues.",
+    content: ""
   },
   {
     id: "sec-code",
     title: "SEC Code",
+    parentId: null,
     category: "ACH Fundamentals",
     kind: "folder",
-    description: "Standard Entry Class code knowledge."
+    description: "Standard Entry Class code knowledge.",
+    content: ""
   },
   {
     id: "sec-code-information",
     title: "Information",
     parentId: "sec-code",
     category: "ACH Fundamentals",
-    description: "Information and guidance about SEC codes."
+    kind: "article",
+    description: "Information and guidance about SEC codes.",
+    content: ""
+  },
+
+  // PROCESS GUIDES
+
+  {
+    id: "trace-number",
+    title: "Trace Number",
+    parentId: null,
+    category: "Process Guides",
+    kind: "folder",
+    description: "Trace number request and tracking guides.",
+    content: ""
+  },
+  {
+    id: "normal-trace-request",
+    title: "Normal Trace Request",
+    parentId: "trace-number",
+    category: "Process Guides",
+    kind: "article",
+    description: "Guidance for normal trace requests.",
+    content: ""
+  },
+  {
+    id: "unable-to-track-trace-number",
+    title: "Unable to Track Trace Number",
+    parentId: "trace-number",
+    category: "Process Guides",
+    kind: "article",
+    description: "Guidance when a trace number cannot be tracked.",
+    content: ""
+  },
+  {
+    id: "account-termination",
+    title: "Account Termination",
+    parentId: null,
+    category: "Process Guides",
+    kind: "folder",
+    description: "Account termination knowledge and guidance.",
+    content: ""
+  },
+  {
+    id: "termination",
+    title: "Termination",
+    parentId: "account-termination",
+    category: "Process Guides",
+    kind: "article",
+    description: "General account termination information.",
+    content: ""
+  },
+  {
+    id: "account-change-form",
+    title: "Account Change Form",
+    parentId: null,
+    category: "Process Guides",
+    kind: "folder",
+    description: "Account change form knowledge and guidance.",
+    content: ""
+  },
+  {
+    id: "account-change-information",
+    title: "Information",
+    parentId: "account-change-form",
+    category: "Process Guides",
+    kind: "article",
+    description: "Information about account change forms.",
+    content: ""
   },
   {
     id: "adjust-pricing",
     title: "Adjust Pricing",
+    parentId: null,
     category: "Process Guides",
     kind: "folder",
-    description: "Pricing adjustment knowledge and guidance."
+    description: "Pricing adjustment knowledge and guidance.",
+    content: ""
   },
   {
     id: "adjust-pricing-information",
     title: "Information",
     parentId: "adjust-pricing",
     category: "Process Guides",
-    description: "Information and guidance for pricing adjustments."
+    kind: "article",
+    description: "Information about pricing adjustments.",
+    content: ""
   },
   {
     id: "reduce-deposit-day",
     title: "Reduce Deposit Day",
+    parentId: null,
     category: "Process Guides",
     kind: "folder",
-    description: "Reduce Deposit Day knowledge and guidance."
+    description: "Deposit-day knowledge and guidance.",
+    content: ""
   },
   {
     id: "reduce-deposit-day-information",
     title: "Information",
     parentId: "reduce-deposit-day",
     category: "Process Guides",
-    description: "Information and guidance for deposit-day changes."
+    kind: "article",
+    description: "Information about deposit-day changes.",
+    content: ""
   },
   {
     id: "rest-all",
     title: "Rest All",
+    parentId: null,
     category: "Process Guides",
     kind: "folder",
-    description: "Additional ACH topics created as needed."
+    description: "Additional ACH topics and knowledge guides.",
+    content: ""
   }
 ];
 
 // =====================================================
-// STORAGE
+// GOOGLE SHEETS REQUEST
 // =====================================================
 
-function load(key, fallback) {
-  try {
-    const data = JSON.parse(localStorage.getItem(key));
-    return Array.isArray(data) ? data : fallback;
-  } catch {
-    return fallback;
-  }
-}
+async function apiRequest(table) {
+  const url =
+    `${GOOGLE_SHEETS_API}?table=${encodeURIComponent(table)}`;
 
-let articles = [];
-let templates = [];
-
-function save() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(articles));
-  localStorage.setItem(TEMPLATE_KEY, JSON.stringify(templates));
-}
-
-function mergeStarter(existing, defaults) {
-  const result = [...existing];
-  const ids = new Set(result.map(item => String(item.id)));
-
-  defaults.forEach(item => {
-    if (!ids.has(String(item.id))) {
-      result.push({ ...item });
-    }
-  });
-
-  return result;
-}
-
-// =====================================================
-// DATABASE API
-// =====================================================
-
-async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-
-  const data = await response.json().catch(() => ({}));
+  const response = await fetch(url);
 
   if (!response.ok) {
-    throw new Error(data.message || "Database request failed.");
+    throw new Error(`Google Sheets request failed: ${table}`);
   }
 
-  return data;
+  const result = await response.json();
+
+  if (!result.success) {
+    throw new Error(result.message || "Unable to load data.");
+  }
+
+  return Array.isArray(result.data) ? result.data : [];
 }
 
+// =====================================================
+// NORMALIZE DATA
+// =====================================================
+
 function normalizeArticle(article) {
+  const rawParentId = article.parentId ?? article.parent_id ?? null;
+
   return {
     ...article,
-    parentId: article.parentId ?? article.parent_id ?? null
+    id: String(article.id || ""),
+    title: String(article.title || ""),
+    parentId:
+      rawParentId === null || rawParentId === ""
+        ? null
+        : String(rawParentId),
+    category: String(article.category || "ACH Fundamentals"),
+    kind: String(article.kind || "article").toLowerCase(),
+    description: String(article.description || ""),
+    content: String(article.content || ""),
+    source: String(article.source || ""),
+    updated: String(
+      article.updated ||
+      article.created_at ||
+      "Not updated yet"
+    )
   };
 }
 
 function normalizeTemplate(template) {
   return {
     ...template,
-    usage: template.usage || ""
+    id: String(template.id || ""),
+    title: String(template.title || ""),
+    description: String(template.description || ""),
+    usage: String(template.usage || ""),
+    url: String(template.url || ""),
+    source: String(template.source || "")
   };
 }
 
 // =====================================================
-// LOAD DATABASE AND MIGRATE LOCAL DATA
+// MERGE STARTER TOPICS WITH GOOGLE SHEETS
+// GOOGLE SHEETS RECORDS TAKE PRIORITY BY ID
+// =====================================================
+
+function mergeArticles(databaseArticles) {
+  const merged = new Map();
+
+  starterArticles
+    .map(normalizeArticle)
+    .forEach(article => {
+      merged.set(article.id, article);
+    });
+
+  databaseArticles
+    .map(normalizeArticle)
+    .filter(article => article.id)
+    .forEach(article => {
+      merged.set(article.id, article);
+    });
+
+  return [...merged.values()];
+}
+
+// =====================================================
+// LOAD GOOGLE SHEETS DATA
 // =====================================================
 
 async function loadDatabaseData() {
-  const localArticles = load(STORE_KEY, []);
-  const localTemplates = load(TEMPLATE_KEY, []);
+
+  // Show starter topics immediately.
+  articles = starterArticles.map(normalizeArticle);
+  templates = [];
 
   try {
-    let databaseArticles = await apiRequest("/articles");
-    let databaseTemplates = await apiRequest("/templates");
 
-    const articleIds = new Set(
-      databaseArticles.map(item => String(item.id))
-    );
+    const results = await Promise.allSettled([
+      apiRequest("Articles"),
+      apiRequest("Templates"),
+      apiRequest("Categories")
+    ]);
 
-    const articlesToMigrate = mergeStarter(localArticles, starter);
-
-    for (const article of articlesToMigrate) {
-      if (!articleIds.has(String(article.id))) {
-        await apiRequest("/articles", {
-          method: "POST",
-          body: JSON.stringify({
-            id: article.id,
-            title: article.title,
-            parentId: article.parentId || null,
-            category: article.category || "",
-            kind: article.kind || "article",
-            description: article.description || "",
-            content: article.content || "",
-            source: article.source || "",
-            updated: article.updated || "Not updated yet"
-          })
-        });
-
-        articleIds.add(String(article.id));
-      }
+    // Articles
+    if (results[0].status === "fulfilled") {
+      articles = mergeArticles(results[0].value);
+    } else {
+      console.error("Articles could not load:", results[0].reason);
     }
 
-    const templateTitles = new Set(
-      databaseTemplates.map(item =>
-        String(item.title).trim().toLowerCase()
-      )
-    );
-
-    for (const template of localTemplates) {
-      const title = String(template.title || "").trim();
-
-      if (title && !templateTitles.has(title.toLowerCase())) {
-        await apiRequest("/templates", {
-          method: "POST",
-          body: JSON.stringify({
-            title,
-            description: template.description || "",
-            usage: template.usage || "",
-            source: template.source || "",
-            url: template.url || ""
-          })
-        });
-
-        templateTitles.add(title.toLowerCase());
-      }
+    // Templates
+    if (results[1].status === "fulfilled") {
+      templates = results[1].value.map(normalizeTemplate);
+    } else {
+      console.error("Templates could not load:", results[1].reason);
     }
 
-    databaseArticles = await apiRequest("/articles");
-    databaseTemplates = await apiRequest("/templates");
+    // Categories
+    if (results[2].status === "fulfilled") {
+      const databaseCategories = results[2].value.map(category => ({
+        name: String(category.name || ""),
+        desc: String(category.description || category.desc || ""),
+        icon: String(category.icon || "folder")
+      })).filter(category => category.name);
 
-    articles = databaseArticles.map(normalizeArticle);
-    templates = databaseTemplates.map(normalizeTemplate);
+      const categoryMap = new Map();
 
-    save();
+      defaultCategories.forEach(category => {
+        categoryMap.set(category.name, category);
+      });
 
-    console.log("ACH WEBook connected to PostgreSQL.");
+      databaseCategories.forEach(category => {
+        categoryMap.set(category.name, category);
+      });
+
+      categories = [...categoryMap.values()];
+    }
+
+    console.log("ACH WEBook loaded successfully.");
+    console.log("Total topics:", articles.length);
+    console.log("Total templates:", templates.length);
+    console.log("Total categories:", categories.length);
+
+    return true;
 
   } catch (error) {
-    console.error("Database loading error:", error);
 
-    articles = mergeStarter(localArticles, starter);
-    templates = localTemplates;
+    console.error("Google Sheets error:", error);
 
-    save();
+    // Keep starter topics if the database is unavailable.
+    articles = starterArticles.map(normalizeArticle);
 
-    toast("Database unavailable. Using local backup.");
+    return false;
   }
 }
 
 // =====================================================
-// DATABASE CREATE AND UPDATE HELPERS
+// PUBLIC READ-ONLY WEBSITE
 // =====================================================
 
-async function createArticleInDatabase(article) {
-  const result = await apiRequest("/articles", {
-    method: "POST",
-    body: JSON.stringify(article)
-  });
+function disablePublicEditing() {
 
-  return normalizeArticle(result);
-}
+  const elementsToHide = [
+    "#adminToggle",
+    "#topAdmin",
+    "#addTemplateBtn",
+    "#editorModal",
+    "#articleForm",
+    "#templateForm"
+  ];
 
-async function updateArticleInDatabase(article) {
-  const result = await apiRequest(
-    `/articles/${encodeURIComponent(article.id)}`,
-    {
-      method: "PUT",
-      body: JSON.stringify({
-        title: article.title,
-        parentId: article.parentId || null,
-        category: article.category || "",
-        kind: article.kind || "article",
-        description: article.description || "",
-        content: article.content || "",
-        source: article.source || "",
-        updated: article.updated || new Date().toISOString()
-      })
+  elementsToHide.forEach(selector => {
+    const element = $(selector);
+
+    if (element) {
+      element.style.display = "none";
     }
-  );
-
-  return normalizeArticle(result);
-}
-
-async function createTemplateInDatabase(template) {
-  const result = await apiRequest("/templates", {
-    method: "POST",
-    body: JSON.stringify({
-      title: template.title,
-      description: template.description || "",
-      usage: template.usage || "",
-      source: template.source || "",
-      url: template.url || ""
-    })
   });
 
-  return normalizeTemplate(result);
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .public-readonly {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 20px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .public-readonly i {
+      width: 14px;
+      height: 14px;
+    }
+  `;
+
+  document.head.appendChild(style);
 }
 
 // =====================================================
-// HELPERS
+// GENERAL HELPERS
 // =====================================================
 
 function esc(value = "") {
@@ -386,8 +443,25 @@ function esc(value = "") {
   })[char]);
 }
 
+function safeUrl(value) {
+  try {
+    const url = new URL(String(value));
+
+    if (
+      url.protocol === "https:" ||
+      url.protocol === "http:"
+    ) {
+      return url.href;
+    }
+
+    return "";
+  } catch {
+    return "";
+  }
+}
+
 function icon(name) {
-  return `<i data-lucide="${name}"></i>`;
+  return `<i data-lucide="${esc(name)}"></i>`;
 }
 
 function refreshIcons() {
@@ -398,7 +472,11 @@ function refreshIcons() {
 
 function toast(message) {
   const element = $("#toast");
-  if (!element) return;
+
+  if (!element) {
+    console.log(message);
+    return;
+  }
 
   element.textContent = message;
   element.classList.add("show");
@@ -409,7 +487,9 @@ function toast(message) {
 }
 
 function categoryIcon(category) {
-  return categories.find(item => item.name === category)?.icon || "folder";
+  return categories.find(
+    item => item.name === category
+  )?.icon || "folder";
 }
 
 function sortByTitle(items) {
@@ -417,19 +497,12 @@ function sortByTitle(items) {
     String(a.title || "").localeCompare(
       String(b.title || ""),
       undefined,
-      { sensitivity: "base", numeric: true }
+      {
+        sensitivity: "base",
+        numeric: true
+      }
     )
   );
-}
-
-function makeId(title) {
-  const slug = String(title)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "") || "new-topic";
-
-  return `${slug}-${Date.now()}`;
 }
 
 // =====================================================
@@ -437,7 +510,7 @@ function makeId(title) {
 // =====================================================
 
 function renderArticleContent(content) {
-  if (!content || !content.trim()) {
+  if (!content || !String(content).trim()) {
     return `
       <div class="empty-inline">
         No process information has been added yet.
@@ -445,527 +518,21 @@ function renderArticleContent(content) {
     `;
   }
 
-  return content.split("\n").map(line => {
-    if (!line.trim()) {
-      return `<div class="article-line">&nbsp;</div>`;
-    }
+  return String(content)
+    .split("\n")
+    .map(line => {
 
-    return `<div class="article-line">${esc(line)}</div>`;
-  }).join("");
-}
-
-// =====================================================
-// ARTICLE GUIDE EDITOR
-// =====================================================
-
-let editingArticleId = null;
-
-function createArticleEditor() {
-  if ($("#articleGuideEditor")) return;
-
-  const style = document.createElement("style");
-
-  style.textContent = `
-    .guide-editor-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 99999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 15px;
-      background: rgba(15, 23, 42, .7);
-      overflow-y: auto;
-    }
-
-    .guide-editor-panel {
-      width: 100%;
-      max-width: 850px;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 25px;
-      border-radius: 14px;
-      background: white;
-      color: #1e293b;
-      box-shadow: 0 20px 60px rgba(0,0,0,.25);
-    }
-
-    .guide-editor-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 22px;
-    }
-
-    .guide-editor-header h2 {
-      margin: 0;
-      font-size: 23px;
-    }
-
-    .guide-editor-header p {
-      color: #64748b;
-      font-size: 13px;
-    }
-
-    .guide-editor-close {
-      border: 0;
-      border-radius: 8px;
-      padding: 9px 13px;
-      cursor: pointer;
-      background: #f1f5f9;
-      font-size: 18px;
-    }
-
-    .guide-field {
-      margin-bottom: 20px;
-    }
-
-    .guide-field label {
-      display: block;
-      margin-bottom: 8px;
-      color: #1746a2;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .guide-field textarea {
-      width: 100%;
-      min-height: 300px;
-      box-sizing: border-box;
-      padding: 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font: inherit;
-      font-size: 14px;
-      line-height: 1.7;
-      resize: vertical;
-    }
-
-    .guide-field textarea:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37,99,235,.12);
-    }
-
-    .guide-editor-note {
-      padding: 12px;
-      margin-bottom: 20px;
-      border-left: 4px solid #f97316;
-      border-radius: 6px;
-      background: #fff7ed;
-      color: #9a3412;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .guide-editor-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-      border-top: 1px solid #e2e8f0;
-      padding-top: 16px;
-    }
-
-    .guide-editor-actions button,
-    .guide-edit-button,
-    .rest-add-button {
-      border: 0;
-      border-radius: 8px;
-      padding: 11px 18px;
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .guide-cancel {
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .guide-save,
-    .guide-edit-button,
-    .rest-add-button {
-      background: #2563eb;
-      color: white;
-    }
-
-    .guide-edit-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .guide-edit-button:hover,
-    .guide-save:hover,
-    .rest-add-button:hover {
-      background: #1d4ed8;
-    }
-
-    .rest-add-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 18px;
-    }
-
-    .rest-topic-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 13px;
-    }
-
-    .rest-topic-form .full {
-      grid-column: 1 / -1;
-    }
-
-    .rest-topic-form input,
-    .rest-topic-form select,
-    .rest-topic-form textarea {
-      width: 100%;
-      box-sizing: border-box;
-      padding: 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font: inherit;
-    }
-
-    .rest-topic-form textarea {
-      min-height: 85px;
-      resize: vertical;
-    }
-
-    @media(max-width:600px) {
-      .guide-editor-panel {
-        padding: 17px;
+      if (!line.trim()) {
+        return `<div class="article-line">&nbsp;</div>`;
       }
 
-      .rest-topic-form {
-        grid-template-columns: 1fr;
-      }
-
-      .rest-topic-form .full {
-        grid-column: auto;
-      }
-    }
-  `;
-
-  document.head.appendChild(style);
-
-  const modal = document.createElement("div");
-
-  modal.id = "articleGuideEditor";
-  modal.className = "guide-editor-overlay";
-  modal.style.display = "none";
-
-  modal.innerHTML = `
-    <div class="guide-editor-panel">
-
-      <div class="guide-editor-header">
-        <div>
-          <h2 id="guideEditorTitle">Edit Guide</h2>
-          <p>Enter the complete process in one place.</p>
+      return `
+        <div class="article-line">
+          ${esc(line)}
         </div>
-
-        <button type="button"
-          class="guide-editor-close"
-          id="closeGuideEditor">✕</button>
-      </div>
-
-      <form id="guideEditorForm">
-
-        <div class="guide-field">
-          <label id="guideContentLabel" for="guideContent">
-            HOW TO FOLLOW THE PROCESS
-          </label>
-
-          <textarea
-            id="guideContent"
-            name="content"
-            placeholder="Enter the complete approved process here..."
-          ></textarea>
-        </div>
-
-        <div class="guide-editor-note">
-          Use only company-approved ACH process information.
-          Do not save customer credentials, passwords, passcodes,
-          or confidential customer information here.
-        </div>
-
-        <div class="guide-editor-actions">
-          <button type="button"
-            class="guide-cancel"
-            id="cancelGuideEditor">Cancel</button>
-
-          <button type="submit" class="guide-save">
-            Save Changes
-          </button>
-        </div>
-
-      </form>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  $("#closeGuideEditor").addEventListener("click", closeArticleEditor);
-  $("#cancelGuideEditor").addEventListener("click", closeArticleEditor);
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeArticleEditor();
-  });
-
-  $("#guideEditorForm").addEventListener("submit", saveArticleEditor);
-}
-
-function openArticleEditor(id) {
-  const article = articles.find(item => String(item.id) === String(id));
-
-  if (!article || article.kind === "folder") {
-    toast("Unable to find this guide.");
-    return;
-  }
-
-  createArticleEditor();
-
-  editingArticleId = article.id;
-
-  $("#guideEditorTitle").textContent = `Edit ${article.title}`;
-
-  $("#guideContentLabel").textContent =
-    `HOW TO FOLLOW THE PROCESS FOR ${article.title.toUpperCase()}`;
-
-  $("#guideContent").value = article.content || "";
-
-  $("#articleGuideEditor").style.display = "flex";
-  document.body.style.overflow = "hidden";
-}
-
-function closeArticleEditor() {
-  const modal = $("#articleGuideEditor");
-
-  if (modal) modal.style.display = "none";
-
-  document.body.style.overflow = "";
-  editingArticleId = null;
-}
-
-// =====================================================
-// SAVE ARTICLE EDITS TO POSTGRESQL
-// =====================================================
-
-async function saveArticleEditor(event) {
-  event.preventDefault();
-
-  const article = articles.find(
-    item => String(item.id) === String(editingArticleId)
-  );
-
-  if (!article) {
-    toast("Guide not found.");
-    return;
-  }
-
-  const previousContent = article.content;
-  const previousUpdated = article.updated;
-
-  article.content = $("#guideContent").value.trim();
-  article.updated = new Date().toISOString();
-
-  try {
-    const savedArticle = await updateArticleInDatabase(article);
-
-    Object.assign(article, savedArticle);
-
-    save();
-
-    const id = article.id;
-
-    closeArticleEditor();
-    openArticle(id);
-
-    renderHome();
-    renderTopics();
-
-    toast("Process guide saved successfully!");
-
-  } catch (error) {
-    article.content = previousContent;
-    article.updated = previousUpdated;
-
-    console.error("Article update error:", error);
-
-    toast("Unable to save article. Please try again.");
-  }
-}
-
-// =====================================================
-// REST ALL TOPIC MODAL
-// =====================================================
-
-function createRestTopicModal() {
-  if ($("#restTopicModal")) return;
-
-  const modal = document.createElement("div");
-
-  modal.id = "restTopicModal";
-  modal.className = "guide-editor-overlay";
-  modal.style.display = "none";
-
-  modal.innerHTML = `
-    <div class="guide-editor-panel">
-
-      <div class="guide-editor-header">
-        <div>
-          <h2>Add New Rest All Topic</h2>
-          <p>Create a new topic button inside Rest All.</p>
-        </div>
-
-        <button type="button"
-          class="guide-editor-close"
-          id="closeRestTopicModal">✕</button>
-      </div>
-
-      <form id="restTopicForm" class="rest-topic-form">
-
-        <div class="full">
-          <label for="restTopicTitle">Topic Name *</label>
-          <input
-            id="restTopicTitle"
-            name="title"
-            type="text"
-            placeholder="Enter topic name"
-            maxlength="90"
-            required>
-        </div>
-
-        <div class="full">
-          <label for="restTopicDescription">Description</label>
-          <textarea
-            id="restTopicDescription"
-            name="description"
-            placeholder="Enter a short description"></textarea>
-        </div>
-
-        <div class="full">
-          <label for="restTopicCategory">Category</label>
-          <select id="restTopicCategory" name="category">
-            ${categories.map(category => `
-              <option value="${esc(category.name)}">
-                ${esc(category.name)}
-              </option>
-            `).join("")}
-          </select>
-        </div>
-
-        <div class="guide-editor-note full">
-          The new topic will automatically appear in A–Z order.
-          It will have one simple process editor.
-        </div>
-
-        <div class="guide-editor-actions full">
-          <button type="button"
-            class="guide-cancel"
-            id="cancelRestTopic">Cancel</button>
-
-          <button type="submit" class="guide-save">
-            Create Topic
-          </button>
-        </div>
-
-      </form>
-    </div>
-  `;
-
-  document.body.appendChild(modal);
-
-  $("#closeRestTopicModal").addEventListener("click", closeRestTopicModal);
-  $("#cancelRestTopic").addEventListener("click", closeRestTopicModal);
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeRestTopicModal();
-  });
-
-  $("#restTopicForm").addEventListener("submit", addRestTopic);
-}
-
-function openRestTopicModal() {
-  createRestTopicModal();
-
-  $("#restTopicForm").reset();
-  $("#restTopicModal").style.display = "flex";
-
-  document.body.style.overflow = "hidden";
-  $("#restTopicTitle").focus();
-}
-
-function closeRestTopicModal() {
-  const modal = $("#restTopicModal");
-
-  if (modal) modal.style.display = "none";
-
-  document.body.style.overflow = "";
-}
-
-// =====================================================
-// ADD REST ALL TOPIC TO DATABASE
-// =====================================================
-
-async function addRestTopic(event) {
-  event.preventDefault();
-
-  const form = new FormData(event.target);
-
-  const title = String(form.get("title") || "").trim();
-
-  if (!title) {
-    toast("Please enter a topic name.");
-    return;
-  }
-
-  const duplicate = articles.some(article =>
-    article.parentId === "rest-all" &&
-    article.title.toLowerCase() === title.toLowerCase()
-  );
-
-  if (duplicate) {
-    toast("A topic with this name already exists.");
-    return;
-  }
-
-  const newArticle = {
-    id: makeId(title),
-    title,
-    parentId: "rest-all",
-    category: String(form.get("category") || "Process Guides"),
-    kind: "article",
-    description:
-      String(form.get("description") || "").trim() ||
-      `Knowledge and guidance for ${title}.`,
-    content: "",
-    source: "",
-    updated: new Date().toISOString()
-  };
-
-  try {
-    const savedArticle = await createArticleInDatabase(newArticle);
-
-    articles.push(savedArticle);
-
-    save();
-
-    closeRestTopicModal();
-    openArticle("rest-all");
-
-    renderHome();
-    renderTopics();
-
-    toast("New topic saved successfully!");
-
-  } catch (error) {
-    console.error("Rest All topic error:", error);
-    toast("Unable to save topic to database.");
-  }
+      `;
+    })
+    .join("");
 }
 
 // =====================================================
@@ -973,19 +540,28 @@ async function addRestTopic(event) {
 // =====================================================
 
 function renderHome() {
+
   const grid = $("#categoryGrid");
-  if (!grid) return;
 
-  grid.innerHTML = categories.map(category => `
-    <button class="category-card"
-      data-category="${esc(category.name)}">
+  if (grid) {
 
-      <span class="cat-icon">${icon(category.icon)}</span>
-      <strong>${esc(category.name)}</strong>
-      <p>${esc(category.desc)}</p>
+    grid.innerHTML = categories.map(category => `
+      <button
+        type="button"
+        class="category-card"
+        data-category="${esc(category.name)}">
 
-    </button>
-  `).join("");
+        <span class="cat-icon">
+          ${icon(category.icon)}
+        </span>
+
+        <strong>${esc(category.name)}</strong>
+
+        <p>${esc(category.desc)}</p>
+
+      </button>
+    `).join("");
+  }
 
   const recent = articles
     .filter(article => !article.parentId)
@@ -996,6 +572,7 @@ function renderHome() {
   const recentList = $("#recentList");
 
   if (recentList) {
+
     recentList.innerHTML = recent.length
       ? recent.map(article => `
         <div class="recent-item">
@@ -1009,13 +586,19 @@ function renderHome() {
             <small>${esc(article.category)}</small>
           </div>
 
-          <button data-open="${esc(article.id)}">
+          <button
+            type="button"
+            data-open="${esc(article.id)}">
             Open guide
           </button>
 
         </div>
       `).join("")
-      : '<div class="empty-inline">No topics available.</div>';
+      : `
+        <div class="empty-inline">
+          No topics available yet.
+        </div>
+      `;
   }
 
   refreshIcons();
@@ -1026,59 +609,91 @@ function renderHome() {
 // =====================================================
 
 function renderTopics(filter = "all", query = "") {
+
   const grid = $("#topicGrid");
+
   if (!grid) return;
 
   const search = query.trim().toLowerCase();
 
   const visibleArticles = articles.filter(article => {
+
     const categoryMatch =
-      filter === "all" || article.category === filter;
+      filter === "all" ||
+      article.category === filter;
 
-    const searchMatch = !search || [
-      article.title,
-      article.description,
-      article.category,
-      article.content
-    ].join(" ").toLowerCase().includes(search);
+    const searchMatch =
+      !search ||
+      [
+        article.title,
+        article.description,
+        article.category,
+        article.content
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(search);
 
-    return categoryMatch && searchMatch &&
-      (!article.parentId || Boolean(search));
+    return (
+      categoryMatch &&
+      searchMatch &&
+      (!article.parentId || Boolean(search))
+    );
   });
 
   grid.innerHTML = visibleArticles.length
     ? visibleArticles.map(article => {
-      const isFolder = article.kind === "folder";
 
-      return `
-        <article class="topic-card"
-          data-open="${esc(article.id)}"
-          tabindex="0"
-          role="button">
+        const isFolder = article.kind === "folder";
 
-          <div class="card-top">
-            <span class="cat-icon">
-              ${icon(isFolder ? "folder-open" : categoryIcon(article.category))}
-            </span>
+        return `
+          <article
+            class="topic-card"
+            data-open="${esc(article.id)}"
+            tabindex="0"
+            role="button">
 
-            <span class="tag">${esc(article.category)}</span>
-          </div>
+            <div class="card-top">
 
-          <h3>${esc(article.title)}</h3>
-          <p>${esc(article.description)}</p>
+              <span class="cat-icon">
+                ${icon(
+                  isFolder
+                    ? "folder-open"
+                    : categoryIcon(article.category)
+                )}
+              </span>
 
-          <div class="card-bottom">
-            <span>${isFolder ? "Main topic" : "Knowledge guide"}</span>
-            <b>
-              ${isFolder ? "View subtopics" : "Read guide"}
-              ${icon("arrow-up-right")}
-            </b>
-          </div>
+              <span class="tag">
+                ${esc(article.category)}
+              </span>
 
-        </article>
-      `;
-    }).join("")
-    : '<div class="empty-inline">No matching topics found.</div>';
+            </div>
+
+            <h3>${esc(article.title)}</h3>
+
+            <p>${esc(article.description)}</p>
+
+            <div class="card-bottom">
+
+              <span>
+                ${isFolder ? "Main topic" : "Knowledge guide"}
+              </span>
+
+              <b>
+                ${isFolder ? "View subtopics" : "Read guide"}
+                ${icon("arrow-up-right")}
+              </b>
+
+            </div>
+
+          </article>
+        `;
+      }).join("")
+    : `
+      <div class="empty-inline">
+        No matching topics found.
+      </div>
+    `;
 
   refreshIcons();
 }
@@ -1088,41 +703,45 @@ function renderTopics(filter = "all", query = "") {
 // =====================================================
 
 function openArticle(id) {
+
   const article = articles.find(
     item => String(item.id) === String(id)
   );
 
-  if (!article) return;
+  if (!article) {
+    toast("Topic not found.");
+    return;
+  }
 
   showView("detail");
 
   const detail = $("#topicDetail");
+
   if (!detail) return;
 
+  // FOLDER VIEW
+
   if (article.kind === "folder") {
+
     const children = sortByTitle(
-      articles.filter(item => item.parentId === article.id)
+      articles.filter(
+        item => String(item.parentId) === String(article.id)
+      )
     );
 
-    const isRestAll = article.id === "rest-all";
-
     detail.innerHTML = `
+
       <div class="detail-head">
-        <span class="tag">ACH Knowledge Section</span>
+
+        <span class="tag">
+          ACH Knowledge Section
+        </span>
+
         <h1>${esc(article.title)}</h1>
+
         <p>${esc(article.description)}</p>
+
       </div>
-
-      ${isRestAll ? `
-        <button type="button"
-          class="rest-add-button"
-          id="addRestTopicButton">
-
-          ${icon("plus")}
-          Add Topic
-
-        </button>
-      ` : ""}
 
       <article class="detail-body">
 
@@ -1130,92 +749,120 @@ function openArticle(id) {
 
         <div class="topic-grid">
 
-          ${children.length ? children.map(child => `
-            <article class="topic-card"
-              data-open="${esc(child.id)}"
-              tabindex="0"
-              role="button">
+          ${
+            children.length
+              ? children.map(child => `
+                <article
+                  class="topic-card"
+                  data-open="${esc(child.id)}"
+                  tabindex="0"
+                  role="button">
 
-              <div class="card-top">
-                <span class="cat-icon">${icon("file-text")}</span>
-                <span class="tag">${esc(child.category)}</span>
-              </div>
+                  <div class="card-top">
 
-              <h3>${esc(child.title)}</h3>
-              <p>${esc(child.description)}</p>
+                    <span class="cat-icon">
+                      ${icon("file-text")}
+                    </span>
 
-              <div class="card-bottom">
-                <b>Open guide ${icon("arrow-up-right")}</b>
-              </div>
+                    <span class="tag">
+                      ${esc(child.category)}
+                    </span>
 
-            </article>
-          `).join("") : `
-            <div class="empty-inline">
-              ${isRestAll
-                ? "No additional topics yet. Click Add Topic to create your first one."
-                : "No subtopics have been added yet."}
-            </div>
-          `}
+                  </div>
+
+                  <h3>${esc(child.title)}</h3>
+
+                  <p>${esc(child.description)}</p>
+
+                  <div class="card-bottom">
+                    <b>
+                      Open guide
+                      ${icon("arrow-up-right")}
+                    </b>
+                  </div>
+
+                </article>
+              `).join("")
+              : `
+                <div class="empty-inline">
+                  No subtopics have been added yet.
+                </div>
+              `
+          }
 
         </div>
+
       </article>
     `;
 
-    if (isRestAll) {
-      $("#addRestTopicButton").addEventListener(
-        "click",
-        openRestTopicModal
-      );
-    }
-
   } else {
+
+    // ARTICLE VIEW
+
     const parent = article.parentId
-      ? articles.find(item => item.id === article.parentId)
+      ? articles.find(
+          item => String(item.id) === String(article.parentId)
+        )
       : null;
 
     detail.innerHTML = `
-      ${parent ? `
-        <button class="btn btn-secondary"
-          data-open="${esc(parent.id)}">
-          ← Back to ${esc(parent.title)}
-        </button>
-      ` : ""}
+
+      ${
+        parent
+          ? `
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-open="${esc(parent.id)}">
+
+              ← Back to ${esc(parent.title)}
+
+            </button>
+          `
+          : ""
+      }
 
       <div class="detail-head">
-        <span class="tag">${esc(article.category)}</span>
+
+        <span class="tag">
+          ${esc(article.category)}
+        </span>
+
         <h1>${esc(article.title)}</h1>
+
         <p>${esc(article.description)}</p>
+
       </div>
 
-      <button type="button"
-        class="guide-edit-button"
-        id="editCurrentGuide">
-
-        ${icon("edit")}
-        Edit Process
-
-      </button>
+      <div class="public-readonly">
+        ${icon("eye")}
+        Public read-only guide
+      </div>
 
       <article class="detail-body">
 
-        <h2>How to Follow the Process for ${esc(article.title)}</h2>
+        <h2>
+          How to Follow the Process for
+          ${esc(article.title)}
+        </h2>
 
         <div class="article-content">
           ${renderArticleContent(article.content)}
         </div>
 
         <div class="source-note">
+
           Source / reference:
           ${esc(article.source || "Not specified")}
-          · ${esc(article.updated || "Not updated yet")}
+
+          ·
+
+          ${esc(article.updated || "Not updated yet")}
+
         </div>
 
       </article>
     `;
-
-    $("#editCurrentGuide").addEventListener("click", () => {
-      openArticleEditor(article.id);
-    });
   }
 
   refreshIcons();
@@ -1226,17 +873,28 @@ function openArticle(id) {
 // =====================================================
 
 function showView(view) {
-  const views = ["home", "topics", "templates", "detail"];
+
+  const views = [
+    "home",
+    "topics",
+    "templates",
+    "detail"
+  ];
 
   views.forEach(name => {
+
     const element = $(`#${name}View`);
 
     if (element) {
-      element.classList.toggle("hidden", name !== view);
+      element.classList.toggle(
+        "hidden",
+        name !== view
+      );
     }
   });
 
   $$(".nav-item").forEach(button => {
+
     button.classList.toggle(
       "active",
       button.dataset.view === view
@@ -1256,8 +914,7 @@ function showView(view) {
     crumb.textContent = labels[view] || "Overview";
   }
 
-  const sidebar = $("#sidebar");
-  if (sidebar) sidebar.classList.remove("open");
+  $("#sidebar")?.classList.remove("open");
 
   window.scrollTo({
     top: 0,
@@ -1265,6 +922,7 @@ function showView(view) {
   });
 
   if (view === "topics") {
+
     renderTopics(
       $("#categoryFilter")?.value || "all",
       $("#topicSearch")?.value || ""
@@ -1283,104 +941,111 @@ function showView(view) {
 // =====================================================
 
 function renderTemplates() {
+
   const list = $("#templateList");
+
   if (!list) return;
 
   list.innerHTML = templates.length
-    ? templates.map(template => `
-      <div class="template-row">
+    ? templates.map(template => {
 
-        ${icon("file-text")}
+        const url = safeUrl(template.url);
 
-        <div>
-          <strong>${esc(template.title)}</strong>
-          <p>
-            ${esc(template.description)}
-            · ${esc(template.source || "")}
-          </p>
-        </div>
+        return `
+          <div class="template-row">
 
-        ${template.url ? `
-          <a href="${esc(template.url)}"
-            target="_blank"
-            rel="noopener">
-            Open file ↗
-          </a>
-        ` : ""}
+            ${icon("file-text")}
 
+            <div>
+              <strong>${esc(template.title)}</strong>
+
+              <p>
+                ${esc(template.description)}
+                ${
+                  template.source
+                    ? " · " + esc(template.source)
+                    : ""
+                }
+              </p>
+            </div>
+
+            ${
+              url
+                ? `
+                  <a
+                    href="${esc(url)}"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Open file ↗
+                  </a>
+                `
+                : ""
+            }
+
+          </div>
+        `;
+      }).join("")
+    : `
+      <div class="empty-inline">
+        No templates have been added yet.
       </div>
-    `).join("")
-    : '<div class="empty-inline">No templates have been added yet.</div>';
+    `;
 
   refreshIcons();
 }
 
 // =====================================================
-// ADMIN EDITOR
+// CATEGORY FILTER
 // =====================================================
 
-function openEditor(tab = "article") {
-  const modal = $("#editorModal");
-  if (!modal) return;
+function setupCategoryFilter() {
 
-  modal.classList.remove("hidden");
-  setTab(tab);
-  refreshIcons();
-}
+  const filter = $("#categoryFilter");
 
-function closeEditor() {
-  $("#editorModal")?.classList.add("hidden");
-}
+  if (!filter) return;
 
-function setTab(tab) {
-  $$(".tab").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.tab === tab
-    );
-  });
-
-  $("#articleForm")?.classList.toggle(
-    "hidden",
-    tab !== "article"
-  );
-
-  $("#templateForm")?.classList.toggle(
-    "hidden",
-    tab !== "template"
-  );
+  filter.innerHTML = `
+    <option value="all">
+      All categories
+    </option>
+  ` + categories.map(category => `
+    <option value="${esc(category.name)}">
+      ${esc(category.name)}
+    </option>
+  `).join("");
 }
 
 // =====================================================
-// SETUP
+// EVENT LISTENERS
 // =====================================================
 
 function setup() {
-  if ($("#categoryFilter")) {
-    $("#categoryFilter").innerHTML =
-      '<option value="all">All categories</option>' +
-      categories.map(category => `
-        <option value="${esc(category.name)}">
-          ${esc(category.name)}
-        </option>
-      `).join("");
-  }
 
-  save();
+  disablePublicEditing();
+
+  setupCategoryFilter();
 
   renderHome();
   renderTopics();
   renderTemplates();
+
   refreshIcons();
 
+  // NAVIGATION
+
   $$("[data-view]").forEach(button => {
+
     button.addEventListener("click", () => {
       showView(button.dataset.view);
     });
   });
 
+  // CATEGORY CARDS
+
   $("#categoryGrid")?.addEventListener("click", event => {
+
     const button = event.target.closest("[data-category]");
+
     if (!button) return;
 
     showView("topics");
@@ -1395,169 +1060,74 @@ function setup() {
     );
   });
 
+  // OPEN TOPICS
+
   document.addEventListener("click", event => {
+
     const button = event.target.closest("[data-open]");
 
-    if (button) {
-      openArticle(button.dataset.open);
-    }
+    if (!button) return;
+
+    openArticle(button.dataset.open);
   });
 
+  // KEYBOARD NAVIGATION
+
   document.addEventListener("keydown", event => {
+
     if (
       (event.key === "Enter" || event.key === " ") &&
       event.target.matches(".topic-card")
     ) {
+
       event.preventDefault();
+
       openArticle(event.target.dataset.open);
     }
   });
 
+  // TOPIC SEARCH
+
   $("#topicSearch")?.addEventListener("input", () => {
+
     renderTopics(
       $("#categoryFilter")?.value || "all",
       $("#topicSearch").value
     );
   });
 
+  // CATEGORY FILTER
+
   $("#categoryFilter")?.addEventListener("change", () => {
+
     renderTopics(
       $("#categoryFilter").value,
       $("#topicSearch")?.value || ""
     );
   });
 
+  // HOME PAGE SEARCH
+
   $("#heroSearch")?.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      showView("topics");
 
-      if ($("#topicSearch")) {
-        $("#topicSearch").value = event.target.value;
-      }
+    if (event.key !== "Enter") return;
 
-      renderTopics("all", event.target.value);
-    }
-  });
+    showView("topics");
 
-  $("#adminToggle")?.addEventListener("click", () => {
-    openEditor();
-  });
-
-  $("#topAdmin")?.addEventListener("click", () => {
-    openEditor();
-  });
-
-  $("#closeEditor")?.addEventListener("click", closeEditor);
-
-  $("#editorModal")?.addEventListener("click", event => {
-    if (event.target === $("#editorModal")) {
-      closeEditor();
-    }
-  });
-
-  $$(".tab").forEach(button => {
-    button.addEventListener("click", () => {
-      setTab(button.dataset.tab);
-    });
-  });
-
-  // ===================================================
-  // ADD NEW TOP-LEVEL ARTICLE
-  // ===================================================
-
-  $("#articleForm")?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = new FormData(event.target);
-
-    const title = String(form.get("title") || "").trim();
-
-    if (!title) {
-      toast("Please enter a topic title.");
-      return;
+    if ($("#topicSearch")) {
+      $("#topicSearch").value = event.target.value;
     }
 
-    const newArticle = {
-      id: makeId(title),
-      title,
-      parentId: null,
-      category: String(form.get("category") || ""),
-      kind: "article",
-      description: String(form.get("description") || ""),
-      content: String(form.get("content") || ""),
-      source: String(form.get("source") || ""),
-      updated: new Date().toISOString()
-    };
-
-    try {
-      const savedArticle = await createArticleInDatabase(newArticle);
-
-      articles.push(savedArticle);
-
-      save();
-      renderHome();
-      renderTopics();
-
-      event.target.reset();
-      closeEditor();
-
-      toast("New article saved successfully!");
-
-    } catch (error) {
-      console.error("Article creation error:", error);
-      toast("Unable to save article to database.");
-    }
+    renderTopics("all", event.target.value);
   });
 
-  // ===================================================
-  // ADD TEMPLATE
-  // ===================================================
-
-  $("#templateForm")?.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = new FormData(event.target);
-
-    const newTemplate = {
-      title: String(form.get("title") || "").trim(),
-      description: String(form.get("description") || ""),
-      usage: String(form.get("usage") || ""),
-      url: String(form.get("url") || ""),
-      source: String(form.get("source") || "")
-    };
-
-    if (!newTemplate.title) {
-      toast("Please enter a template title.");
-      return;
-    }
-
-    try {
-      const savedTemplate =
-        await createTemplateInDatabase(newTemplate);
-
-      templates.push(savedTemplate);
-
-      save();
-      renderTemplates();
-
-      event.target.reset();
-      closeEditor();
-
-      toast("Template saved successfully!");
-
-    } catch (error) {
-      console.error("Template creation error:", error);
-      toast("Unable to save template to database.");
-    }
-  });
-
-  $("#addTemplateBtn")?.addEventListener("click", () => {
-    openEditor("template");
-  });
+  // BACK TO TOPICS
 
   $("#backToTopics")?.addEventListener("click", () => {
     showView("topics");
   });
+
+  // MOBILE MENU
 
   $("#menuToggle")?.addEventListener("click", () => {
     $("#sidebar")?.classList.toggle("open");
@@ -1569,6 +1139,14 @@ function setup() {
 // =====================================================
 
 document.addEventListener("DOMContentLoaded", async () => {
+
+  console.log("Starting ACH WEBook...");
+
   await loadDatabaseData();
+
   setup();
+
+  console.log("ACH WEBook is ready.");
+  console.log("Available ACH topics:", articles.length);
+
 });
